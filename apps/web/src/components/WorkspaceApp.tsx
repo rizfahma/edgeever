@@ -141,6 +141,8 @@ import {
   writeDesktopWorkspaceRestoreState,
 } from "@/lib/desktop-workspace-restore";
 import { initialStartPageSelection } from "@/lib/start-page";
+import { hasOverviewMarker } from "@/lib/overview-dashboard";
+import { OverviewDashboardPane } from "@/components/overview/OverviewDashboardPane";
 import { EditorPaneErrorBoundary, EditorRecoveryPane } from "./EditorPaneErrorBoundary";
 import { NoteInSeparateWindowPane } from "./NoteInSeparateWindowPane";
 import { canOpenNoteWindows, noteWindowSyncUpdate, useDetachedMemoIds, type NoteWindowSyncCompletedDetail } from "@/lib/desktop-note-windows";
@@ -1608,6 +1610,7 @@ export const WorkspaceApp = ({
   const selectedMemo = memoQuery.data?.memo ?? cachedSelectedMemo;
   const selectedDiagram = parseDiagramDocument(selectedMemo?.contentMarkdown);
   const selectedTableNote = hasTableDocumentMarker(selectedMemo?.contentMarkdown);
+  const selectedOverviewNote = hasOverviewMarker(selectedMemo?.contentMarkdown);
   const selectedMemoDetached = Boolean(selectedMemo && detachedMemoIds.has(selectedMemo.id));
   const noteWindowsAvailable = canOpenNoteWindows();
 
@@ -3714,6 +3717,24 @@ export const WorkspaceApp = ({
                               queryClient.invalidateQueries({ queryKey: ["memos"], refetchType: "inactive" }),
                               queryClient.invalidateQueries({ queryKey: ["notebooks"], refetchType: "inactive" }),
                             ]);
+                          }}
+                        />
+                      ) : selectedMemo && selectedOverviewNote ? (
+                        <OverviewDashboardPane
+                          key={selectedMemo.id}
+                          memo={selectedMemo}
+                          repository={repository}
+                          readOnly={memoView === "trash" || selectedMemo.isDeleted}
+                          onBackToList={() => {
+                            clearPendingCreatedMemo();
+                            setActivePane("memos");
+                          }}
+                          onOpenNote={handleOpenPluginNote}
+                          onSaved={async (memo) => {
+                            await putLocalMemo(localDataScope, memo);
+                            cacheMemoDetail(queryClient, memo, memoView);
+                            updateMemoSummaryInLists(queryClient, memoToSummary(memo));
+                            await queryClient.invalidateQueries({ queryKey: ["memos"], refetchType: "inactive" });
                           }}
                         />
                       ) : selectedMemo && selectedTableNote ? (

@@ -1,3 +1,4 @@
+import { takeOpenRecordRequest } from "@/lib/overview-dashboard";
 import { tableSyncBase } from "@/lib/table-sync";
 import { advanceStructuredMemoSyncBase, retainNewerStructuredMemoSyncBase } from "@/lib/structured-memo-sync";
 import { MEMO_SYNC_ACKNOWLEDGED_EVENT } from "@/lib/sync-events";
@@ -757,7 +758,8 @@ export const TableEditorPane = ({
   // Records added in this session stay at the top of the table, whatever the
   // view's sort or filter, so a new row is never lost at the bottom.
   const [pinnedRecordIds, setPinnedRecordIds] = useState<string[]>([]);
-  const [openRecordId, setOpenRecordId] = useState<string | null>(null);
+  // Fork: a record opened from an overview dashboard shows its dialog on arrival.
+  const [openRecordId, setOpenRecordId] = useState<string | null>(() => takeOpenRecordRequest(memo.id));
   const visibleRecords = useMemo(() => {
     if (!document || !activeView) return [];
     const viewed = applyTableView(document, document.records, activeView);
