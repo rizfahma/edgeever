@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle, ArrowDown, ArrowUp, ChevronLeft, LayoutDashboard, LoaderCircle, Plus, RefreshCw, Search, Settings2, Table2, Trash2, X,
 } from "lucide-react";
@@ -56,15 +56,31 @@ const resolveKind = (widget: OverviewWidget, view: NamedTableView | undefined): 
 
 const formatNumber = (value: number, locale: string) => value.toLocaleString(locale, { maximumFractionDigits: 2 });
 
-function Sparkline({ values, color }: { values: number[]; color: string }) {
+// Trend line with a soft area under it; colours follow the chart style (lib/chart-style.ts).
+function Sparkline({ values }: { values: number[] }) {
+  const id = useId().replace(/:/g, "");
   if (values.length < 2) return null;
   const min = Math.min(...values);
   const max = Math.max(...values);
   const span = max - min || 1;
-  const points = values.map((value, index) => `${(index / (values.length - 1)) * 100},${36 - ((value - min) / span) * 32 - 2}`).join(" ");
+  const coords = values.map((value, index) => [(index / (values.length - 1)) * 100, 36 - ((value - min) / span) * 30 - 3] as const);
+  const points = coords.map(([x, y]) => `${x},${y}`).join(" ");
+  const [lastX, lastY] = coords.at(-1)!;
   return (
-    <svg viewBox="0 0 100 36" preserveAspectRatio="none" className="h-10 w-full" aria-hidden="true">
-      <polyline points={points} fill="none" stroke={color} strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
+    <svg viewBox="0 0 100 36" preserveAspectRatio="none" className="h-12 w-full overflow-visible" aria-hidden="true">
+      <defs>
+        <linearGradient id={`l${id}`} x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" style={{ stopColor: "var(--ee-line-from, var(--edgeever-chart-1, #2563EB))" }} />
+          <stop offset="1" style={{ stopColor: "var(--ee-line-to, var(--edgeever-chart-1, #2563EB))" }} />
+        </linearGradient>
+        <linearGradient id={`a${id}`} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" style={{ stopColor: "var(--ee-line-to, var(--edgeever-chart-1, #2563EB))", stopOpacity: "var(--ee-area-opacity, 0.22)" }} />
+          <stop offset="1" style={{ stopColor: "var(--ee-line-to, var(--edgeever-chart-1, #2563EB))", stopOpacity: 0 }} />
+        </linearGradient>
+      </defs>
+      <polygon points={`0,36 ${points} 100,36`} fill={`url(#a${id})`} />
+      <polyline points={points} fill="none" stroke={`url(#l${id})`} strokeWidth="2.25" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx={lastX} cy={lastY} r="1.8" style={{ fill: "var(--ee-line-to, var(--edgeever-chart-1, #2563EB))" }} />
     </svg>
   );
 }
@@ -223,7 +239,7 @@ export function OverviewDashboardPane({ memo, repository, readOnly, onBackToList
             )}
           </div>
           <p className="mt-1 text-xs text-muted-foreground">{latest ? formatDate(latest.date) : t("overview.noValues", { defaultValue: "No values yet" })}</p>
-          <div className="mt-2"><Sparkline values={points.slice(-16).map((point) => point.value)} color={ACCENT.blue} /></div>
+          <div className="mt-2"><Sparkline values={points.slice(-16).map((point) => point.value)} /></div>
         </button>
       );
     }

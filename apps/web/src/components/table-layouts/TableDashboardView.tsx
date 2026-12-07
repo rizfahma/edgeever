@@ -41,13 +41,14 @@ const statusAccent = (label: string) => {
   return ACCENT.orange;
 };
 
-const hatch = (color: string): CSSProperties => ({
-  backgroundColor: color,
-  backgroundImage: "repeating-linear-gradient(135deg, rgb(255 255 255 / 0.28) 0 3px, transparent 3px 7px)",
-});
-const HATCH_TRACK: CSSProperties = {
-  backgroundImage: "repeating-linear-gradient(135deg, hsl(var(--border)) 0 3px, transparent 3px 7px)",
-};
+// Bar fills come from the chart style in Settings (lib/chart-style.ts):
+// gradient, hatched or solid, in the chosen palette.
+const BAR: CSSProperties = { background: "var(--ee-bar, var(--edgeever-chart-1, #2563EB))" };
+const BAR_HIGHLIGHT: CSSProperties = { background: "var(--ee-bar-hl, var(--edgeever-chart-2, #EA7A12))" };
+const BAR_SOFT: CSSProperties = { background: "var(--ee-bar-soft, color-mix(in srgb, var(--edgeever-chart-1, #2563EB) 45%, white))" };
+const BAR_H: CSSProperties = { background: "var(--ee-bar-h, var(--edgeever-chart-1, #2563EB))" };
+const BAR_H_HIGHLIGHT: CSSProperties = { background: "var(--ee-bar-hl-h, var(--edgeever-chart-2, #EA7A12))" };
+const TRACK: CSSProperties = { background: "var(--ee-track, hsl(var(--muted)))" };
 
 const MONTHS = Array.from({ length: 12 }, (_, month) => new Date(2000, month, 1));
 
@@ -309,8 +310,8 @@ export function TableDashboardView({ document, records: allRecords, view, readOn
                       aria-label={`${formatDate(point.date)}: ${formatNumber(point.value)}`}
                       className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1 outline-none focus-visible:ring-2 focus-visible:ring-ring">
                       <span className="text-[10px] tabular-nums text-muted-foreground">{formatNumber(point.value)}</span>
-                      <span className="w-full max-w-9 rounded-t-[5px]"
-                        style={{ height: `${Math.max(3, ((point.value - metric.min) / (metric.max - metric.min)) * 80)}%`, ...hatch(index === metric.points.length - 1 ? ACCENT.orange : ACCENT.blue) }} />
+                      <span className="w-full max-w-9 rounded-t-md"
+                        style={{ height: `${Math.max(3, ((point.value - metric.min) / (metric.max - metric.min)) * 80)}%`, ...(index === metric.points.length - 1 ? BAR_HIGHLIGHT : BAR) }} />
                     </button>
                   ))}
                 </div>
@@ -378,8 +379,8 @@ export function TableDashboardView({ document, records: allRecords, view, readOn
                 {months.map((month) => (
                   <div key={month.label} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
                     <span className="text-[10px] tabular-nums text-muted-foreground">{month.count || ""}</span>
-                    <div className="w-full max-w-8 rounded-t-[5px]"
-                      style={month.count ? { height: `${Math.max(3, month.height * 0.82)}%`, ...hatch(month.current ? ACCENT.orange : month.future ? "color-mix(in srgb, var(--edgeever-chart-1, #2563EB) 45%, white)" : ACCENT.blue) } : { height: 2, ...HATCH_TRACK }} />
+                    <div className="w-full max-w-8 rounded-t-md"
+                      style={month.count ? { height: `${Math.max(3, month.height * 0.82)}%`, ...(month.current ? BAR_HIGHLIGHT : month.future ? BAR_SOFT : BAR) } : { height: 2, ...TRACK }} />
                   </div>
                 ))}
               </div>
@@ -412,8 +413,8 @@ export function TableDashboardView({ document, records: allRecords, view, readOn
                         aria-label={t("pmViews.dashOpenSlice", { defaultValue: "Show {{value}}", value: row.label })}
                         className="grid w-full grid-cols-[minmax(0,10rem)_minmax(0,1fr)_2.25rem] items-center gap-3 rounded-md px-1 py-0.5 text-left text-sm outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring">
                       <span className="truncate text-foreground underline-offset-2 group-hover:underline">{row.label}</span>
-                      <span className="h-3.5 overflow-hidden rounded" style={HATCH_TRACK}>
-                        <span className="block h-full rounded" style={{ width: `${row.width}%`, ...hatch(row.lead ? ACCENT.orange : ACCENT.blue) }} />
+                      <span className="h-3.5 overflow-hidden rounded-full" style={TRACK}>
+                        <span className="block h-full rounded-full" style={{ width: `${row.width}%`, ...(row.lead ? BAR_H_HIGHLIGHT : BAR_H) }} />
                       </span>
                       <span className="text-right font-medium tabular-nums">{row.count}</span>
                     </button>
