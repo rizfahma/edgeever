@@ -275,7 +275,10 @@ export function OverviewDashboardPane({ memo, repository, readOnly, onBackToList
         .map((record) => ({ record, date: dateOf(record) }))
         .sort((a, b) => (a.date ?? "9999").localeCompare(b.date ?? "9999"));
     } else {
-      items = records.map((record) => ({ record, date: dateOf(record) })).sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+      // Latest first, from today backwards: planned future dates belong in follow-ups.
+      items = records.map((record) => ({ record, date: dateOf(record) }))
+        .filter((item) => !item.date || item.date <= today)
+        .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
     }
     const shown = items.slice(0, limit);
     if (!shown.length) return <p className="py-6 text-center text-sm text-muted-foreground">{kind === "followups" ? t("overview.allClear", { defaultValue: "Nothing open. Good work." }) : t("overview.empty", { defaultValue: "No records in this view." })}</p>;
