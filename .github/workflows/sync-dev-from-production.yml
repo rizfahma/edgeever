@@ -1,0 +1,45 @@
+name: Sync dev from production
+
+# Copies the production workspace into the dev instance once a night.
+# Production is only read (read-only API token). Dev is written through
+# the Backup & Import restore endpoints. Production always wins.
+
+on:
+  schedule:
+    - cron: "13 19 * * *" # 02:13 Asia/Jakarta
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-dev-from-production
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'rizfahma/edgeever'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out dev
+        uses: actions/checkout@v5
+        with:
+          ref: dev
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Copy production into dev
+        run: bun scripts/sync-dev-from-production.mjs
+        env:
+          EDGE_EVER_SYNC_SOURCE_URL: https://edgeever.rix888.workers.dev
+          EDGE_EVER_SYNC_SOURCE_TOKEN: ${{ secrets.EDGE_EVER_SYNC_SOURCE_TOKEN }}
+          EDGE_EVER_SYNC_TARGET_URL: https://edgeever-dev.rix888.workers.dev
+          EDGE_EVER_SYNC_TARGET_USERNAME: admin
+          EDGE_EVER_SYNC_TARGET_PASSWORD: ${{ secrets.EDGE_EVER_SYNC_TARGET_PASSWORD }}
+          # The Chinese demo notebook (功能演示) is kept out of dev.
+          EDGE_EVER_SYNC_EXCLUDE_NOTEBOOKS: nb_demo_features
