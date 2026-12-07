@@ -69,7 +69,7 @@ describe("diagram document", () => {
 
   test("persists a Mermaid fallback in the portable Markdown envelope", () => {
     const markdown = serializeDiagramDocument(createDefaultDiagramDocument("flowchart"));
-    expect(markdown).toContain("# 流程图");
+    expect(markdown).toContain("# Flowchart");
     expect(markdown).toContain("```mermaid\nflowchart TD");
     expect(markdown).toContain('n1["处理步骤"]');
     expect(markdown).toContain("classDef flowProcess fill:#FFFFFF,stroke:#D4D4D4,color:#212121");
@@ -171,7 +171,7 @@ describe("diagram document", () => {
     expect(parsed.schemaVersion).toBe(2);
     expect(parsed.nodes.find((node) => node.id === "api").parentId).toBe("system");
     expect(parsed.edges.find((edge) => edge.id === "request").kind).toBe("request");
-    expect(diagramFallbackMarkdown(document)).toContain("# 架构图");
+    expect(diagramFallbackMarkdown(document)).toContain("# Architecture diagram");
     const fallback = diagramDocumentToMermaid(document);
     expect(fallback).toContain('subgraph n0["应用系统"]');
     expect(fallback).toContain('shape: display, label: "Web 客户端"');

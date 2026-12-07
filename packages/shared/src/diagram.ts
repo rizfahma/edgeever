@@ -262,12 +262,12 @@ export const stripDiagramDocumentMarker = (markdown: string | null | undefined) 
   (markdown ?? "").replace(DIAGRAM_COMMENT, "").trimEnd();
 
 export const diagramFallbackMarkdown = (document: DiagramDocument) => {
-  const title = document.kind === "mind-map" ? "思维导图" : document.kind === "architecture" ? "架构图" : "流程图";
+  const title = document.kind === "mind-map" ? "Mind map" : document.kind === "architecture" ? "Architecture diagram" : "Flowchart";
   return [`# ${title}`, "", "```mermaid", diagramDocumentToMermaid(document), "```"].join("\n");
 };
 
 const escapeMermaidLabel = (label: string) =>
-  (label.replace(/\s+/g, " ").trim() || "未命名节点")
+  (label.replace(/\s+/g, " ").trim() || "Untitled node")
     .replace(/&/g, "&amp;")
     .replace(/"/g, "&quot;")
     .replace(/</g, "&lt;")
